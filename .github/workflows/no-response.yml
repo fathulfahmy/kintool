@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Close stale issues with "not bug" label
-        uses: actions/stale@v8
+        uses: actions/stale@v11
         with:
           days-before-stale: 7
           days-before-close: 2
