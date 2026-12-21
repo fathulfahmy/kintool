@@ -2,32 +2,71 @@
 
 Toolkit for Kintone JavaScript customization that bundles a unified API, UI components, and REST API client helpers into one library.
 
-## Quick Start
+## Table of Contents
+
+- [Installation](#installation)
+- [Quick Start](#quick-start)
+- [API](#api)
+- [Configuration](#configuration)
+
+## Installation
+
+### Kintone (Recommended)
+
+1. Download `kintool.iife.min.js` from [GitHub Releases](https://github.com/fathulfahmy/kintool/releases).
+2. Open **JavaScript and CSS Customization** in the Kintone app settings.
+3. Click **Upload JavaScript for PC** (or **Upload JavaScript for Mobile**) and upload the file.
+4. Add your customization script after it and use the global `kintool`.
+
+### Alternatives
+
+#### npm
 
 ```bash
 npm install kintool
 ```
 
-## Usage
+#### unpkg
+
+```html
+<script src="https://unpkg.com/kintool@1/dist/kintool.iife.min.js"></script>
+```
+
+#### jsDelivr
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/kintool@1/dist/kintool.iife.min.js"></script>
+```
+
+#### Source
+
+```bash
+git clone https://github.com/fathulfahmy/kintool.git
+cd kintool
+npm install
+npm run build
+```
+
+## Quick Start
 
 ```js
 import kintool from "kintool";
 
 const handler = async (event) => {
-  // Use the REST API client.
+  // REST API
   const { records } = await kintool.api.record.getRecords({
     app: kintone.app.getId(),
     query: 'Status in ("Active")',
   });
 
-  // Use the UI Component module.
+  // UI Component
   const dropdown = new kintool.ui.Dropdown({
     label: "Name",
     items: records.map((record) => record.Name.value),
   });
   kintool.app.record.getSpaceElement("Name_Space").appendChild(dropdown);
 
-  // Access the current environment's Kintone API.
+  // Kintone API
   console.log(kintool.isMobileApp);
   console.log(kintool.app);
   console.log(kintool.space);
@@ -39,7 +78,7 @@ const handler = async (event) => {
 (async () => {
   await kintool.init();
 
-  // Register and unregister event handlers.
+  // Events
   kintool.events.on("app.record.create.show", handler);
   kintool.events.off("app.record.create.show", handler);
 })();
@@ -49,21 +88,75 @@ Call `kintool.init()` before using the API. It detects the desktop or mobile Kin
 
 ## API
 
-| API | Description |
-| --- | --- |
-| `kintool.init(config)` | Initializes kintool and detects the desktop or mobile environment. Optional configuration is passed to the REST API client. |
-| `kintool.events.on(events, handler)` | Registers handler(s) for event(s); prefixes `mobile.` in the mobile app. |
-| `kintool.events.off(events, handler)` | Unregisters handler(s) for event(s); prefixes `mobile.` in the mobile app. |
-| `kintool.app` | Returns `kintone.app` or `kintone.mobile.app`. |
-| `kintool.space` | Returns `kintone.space` or `kintone.mobile.space`. |
-| `kintool.portal` | Returns `kintone.portal` or `kintone.mobile.portal`. |
-| `kintool.api` | Returns the `KintoneRestAPIClient` instance. |
-| `kintool.ui` | Returns the Kintone UI Component module. |
-| `kintool.isMobileApp` | Returns `true` when running in the mobile app. |
+### REST API
 
-- [Kintone JavaScript API Docs](https://kintone.dev/en/docs/kintone/js-api/)
-- [Kintone UI Component Docs](https://ui-component.kintone.dev/)
-- [Kintone REST API Client References](https://github.com/kintone/js-sdk/tree/main/packages/rest-api-client#references)
+```js
+await kintool.init();
+
+const { records } = await kintool.api.record.getRecords({
+  app: kintool.app.getId(),
+  query: 'Status in ("Active")',
+});
+
+await kintool.api.record.updateRecord({
+  app: kintool.app.getId(),
+  id: records[0].$id.value,
+  record: {
+    Status: { value: "Done" },
+  },
+});
+```
+
+### UI Component
+
+```js
+await kintool.init();
+
+const button = new kintool.ui.Button({
+  text: "Click",
+  type: "submit",
+});
+kintool.app.record.getSpaceElement("Button_Space").appendChild(button);
+```
+
+### Kintone API
+
+```js
+await kintool.init();
+
+const handler = (event) => {
+  console.log(kintool.isMobileApp);
+  return event;
+};
+
+kintool.events.on("app.record.index.show", handler);
+kintool.events.off("app.record.index.show", handler);
+
+const space = kintool.app.record.getSpaceElement("Name_Space");
+```
+
+### API List
+
+| API                                   | Description                                                                                                                 |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `kintool.init(config)`                | Initializes kintool and detects the desktop or mobile environment. Optional configuration is passed to the REST API client. |
+| `kintool.events.on(events, handler)`  | Registers handler(s) for event(s); prefixes `mobile.` in the mobile app.                                                    |
+| `kintool.events.off(events, handler)` | Unregisters handler(s) for event(s); prefixes `mobile.` in the mobile app.                                                  |
+| `kintool.app`                         | Returns `kintone.app` or `kintone.mobile.app`.                                                                              |
+| `kintool.space`                       | Returns `kintone.space` or `kintone.mobile.space`.                                                                          |
+| `kintool.portal`                      | Returns `kintone.portal` or `kintone.mobile.portal`.                                                                        |
+| `kintool.api`                         | Returns the `KintoneRestAPIClient` instance.                                                                                |
+| `kintool.ui`                          | Returns the Kintone UI Component module.                                                                                    |
+| `kintool.isMobileApp`                 | Returns `true` when running in the mobile app.                                                                              |
+| `kintool.api.<method>`                | Kintone REST API Client methods.                                                                                            |
+| `kintool.ui.<component>`              | Kintone UI Component components.                                                                                            |
+| `kintool.app.<method>`                | Kintone JavaScript API methods.                                                                                             |
+| `kintool.space.<method>`              | Kintone JavaScript API methods.                                                                                             |
+| `kintool.portal.<method>`             | Kintone JavaScript API methods.                                                                                             |
+
+### References
+
+See [Kintone REST API Client References](https://github.com/kintone/js-sdk/tree/main/packages/rest-api-client#references), [Kintone UI Component Docs](https://ui-component.kintone.dev/), and [Kintone JavaScript API Docs](https://kintone.dev/en/docs/kintone/js-api/) for full API list.
 
 ## Configuration
 
