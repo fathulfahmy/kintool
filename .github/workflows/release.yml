@@ -38,7 +38,7 @@ jobs:
         run: |
           set -euo pipefail
           npm install -g npm@11.17.0
-          npm publish --provenance --access public
+          npm stage publish --provenance --access public
 
       - name: Create GitHub release
         env:
