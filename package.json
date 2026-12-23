@@ -67,7 +67,7 @@
     "globals": "^16.3.0",
     "husky": "^9.1.7",
     "prettier": "3.9.10",
-    "rollup": "^4.49.0"
+    "rollup": "^5.0.0"
   },
   "dependencies": {
     "@kintone/rest-api-client": "^6.0.0",
